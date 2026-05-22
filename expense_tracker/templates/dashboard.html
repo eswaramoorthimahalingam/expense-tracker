@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💰 CutieSpend - Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pink:#FF6B9D;--purple:#C77DFF;--mint:#63E6BE;--yellow:#FFD93D;
+  --coral:#FF8B6A;--blue:#74B9FF;--green:#52C878;
+  --bg:#F8F0FF;--text:#3D2B56;--muted:#9B7FB6;--border:#EDE0FF;
+  --sidebar-w:260px;
+}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:linear-gradient(175deg,#2D1B69,#4A2080,#6B35A8);min-height:100vh;position:fixed;left:0;top:0;display:flex;flex-direction:column;z-index:100;box-shadow:4px 0 30px rgba(45,27,105,0.3);overflow-y:auto}
+.sidebar-logo{padding:24px 20px 16px;border-bottom:1px solid rgba(255,255,255,0.1);text-align:center}
+.logo-icon{font-size:2.2rem;display:block;animation:spin 10s linear infinite}
+@keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+.logo-name{font-family:'Pacifico',cursive;font-size:1.4rem;color:white;margin-top:4px}
+.user-card{padding:16px;border-bottom:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;gap:10px}
+.user-avatar{font-size:1.8rem;width:44px;height:44px;background:rgba(255,255,255,0.15);border-radius:14px;display:flex;align-items:center;justify-content:center}
+.user-name{color:white;font-weight:800;font-size:.95rem}
+.user-label{color:rgba(255,255,255,0.6);font-size:.72rem;margin-top:2px}
+nav{padding:12px 10px;flex:1}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;color:rgba(255,255,255,0.7);font-weight:700;cursor:pointer;transition:all .3s;margin-bottom:3px;font-size:.9rem}
+.nav-item:hover,.nav-item.active{background:rgba(255,255,255,0.15);color:white;transform:translateX(4px)}
+.nav-icon{font-size:1.2rem;width:24px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--pink);color:white;font-size:.65rem;font-weight:800;padding:2px 6px;border-radius:20px}
+.sidebar-footer{padding:12px 10px;border-top:1px solid rgba(255,255,255,0.1)}
+.logout-btn{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;color:rgba(255,255,255,0.7);font-weight:700;cursor:pointer;transition:all .3s;text-decoration:none;font-size:.88rem}
+.logout-btn:hover{background:rgba(255,107,157,0.3);color:var(--pink)}
+
+/* MAIN */
+.main{margin-left:var(--sidebar-w);flex:1;padding:24px;min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.page-title{font-size:1.6rem;font-weight:900}
+.page-title span{background:linear-gradient(135deg,var(--pink),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.month-select{padding:9px 14px;border:2.5px solid var(--border);border-radius:12px;background:white;font-family:'Nunito',sans-serif;font-weight:700;color:var(--text);font-size:.88rem;cursor:pointer;outline:none;transition:all .3s}
+.month-select:focus{border-color:var(--purple)}
+.btn-add{padding:10px 18px;background:linear-gradient(135deg,var(--pink),var(--purple));color:white;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-weight:800;cursor:pointer;font-size:.9rem;transition:all .3s;white-space:nowrap}
+.btn-add:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(255,107,157,0.4)}
+
+/* ALERT BANNER */
+.alert-banner{border-radius:16px;padding:14px 18px;margin-bottom:18px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:.9rem;animation:slideDown .4s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.alert-banner.warning{background:linear-gradient(135deg,#FFF8E1,#FFF3CD);border:2px solid var(--yellow);color:#856404}
+.alert-banner.danger{background:linear-gradient(135deg,#FFE0EC,#FFD6D6);border:2px solid var(--pink);color:#C0306A}
+.alert-banner .alert-icon{font-size:1.4rem}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px}
+.stat-card{background:white;border-radius:18px;padding:18px 16px;position:relative;overflow:hidden;box-shadow:0 4px 20px rgba(100,50,180,0.08);transition:transform .3s,box-shadow .3s;animation:fadeUp .5s ease both}
+.stat-card:hover{transform:translateY(-4px);box-shadow:0 10px 30px rgba(100,50,180,0.15)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.stat-card::before{content:'';position:absolute;top:-30px;right:-30px;width:90px;height:90px;border-radius:50%;opacity:.15}
+.stat-card.pink::before{background:var(--pink)}.stat-card.purple::before{background:var(--purple)}
+.stat-card.mint::before{background:var(--mint)}.stat-card.yellow::before{background:var(--yellow)}
+.stat-card.green::before{background:var(--green)}
+.stat-icon{font-size:1.8rem;margin-bottom:8px}
+.stat-label{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.stat-value{font-size:1.6rem;font-weight:900;color:var(--text);margin-top:3px;line-height:1}
+.stat-sub{font-size:.72rem;color:var(--muted);margin-top:5px;font-weight:600}
+.budget-bar{height:7px;background:var(--border);border-radius:10px;overflow:hidden;margin-top:6px}
+.budget-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--mint),var(--blue));transition:width 1.5s cubic-bezier(.4,0,.2,1)}
+.budget-fill.warning{background:linear-gradient(90deg,var(--yellow),var(--coral))}
+.budget-fill.danger{background:linear-gradient(90deg,var(--coral),var(--pink))}
+
+/* CHART CARDS */
+.charts-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:20px}
+.chart-card{background:white;border-radius:18px;padding:20px;box-shadow:0 4px 20px rgba(100,50,180,0.08);animation:fadeUp .5s ease both}
+.chart-card.wide{grid-column:span 2}
+.chart-title{font-size:.95rem;font-weight:800;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+
+/* EXPENSE LIST */
+.expenses-card{background:white;border-radius:18px;padding:20px;box-shadow:0 4px 20px rgba(100,50,180,0.08)}
+.expenses-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.expense-item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;transition:all .3s;animation:slideIn .4s ease both;margin-bottom:3px}
+@keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+.expense-item:hover{background:var(--bg)}
+.exp-emoji-wrap{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.exp-info{flex:1}
+.exp-title{font-weight:800;font-size:.9rem}
+.exp-meta{font-size:.72rem;color:var(--muted);margin-top:2px;font-weight:600}
+.exp-cat-badge{padding:3px 9px;border-radius:20px;font-size:.68rem;font-weight:800;flex-shrink:0}
+.exp-amount{font-weight:900;font-size:.95rem;flex-shrink:0}
+.exp-amount.income{color:var(--green)}
+.exp-amount.expense{color:var(--pink)}
+.exp-type-badge{padding:2px 7px;border-radius:8px;font-size:.65rem;font-weight:800;flex-shrink:0}
+.exp-type-badge.income{background:#E8F8EE;color:#2E7D32}
+.exp-type-badge.expense{background:#FFE0EC;color:#C0306A}
+.exp-delete{background:none;border:none;cursor:pointer;font-size:.9rem;opacity:0;transition:opacity .2s;padding:4px;border-radius:8px}
+.expense-item:hover .exp-delete{opacity:1}
+.exp-delete:hover{background:#FFE0EC}
+
+/* SEARCH BAR */
+.search-bar{position:relative;margin-bottom:14px}
+.search-bar input{width:100%;padding:11px 16px 11px 42px;border:2.5px solid var(--border);border-radius:14px;font-family:'Nunito',sans-serif;font-size:.9rem;color:var(--text);background:#FDFAFF;outline:none;transition:all .3s}
+.search-bar input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(199,125,255,0.15)}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:1rem}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filter-btn{padding:6px 14px;border-radius:20px;border:2px solid var(--border);background:white;font-family:'Nunito',sans-serif;font-weight:700;font-size:.78rem;cursor:pointer;transition:all .3s;color:var(--muted)}
+.filter-btn.active,.filter-btn:hover{border-color:var(--purple);color:var(--purple);background:rgba(199,125,255,0.08)}
+
+/* CALENDAR */
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-header{text-align:center;font-size:.72rem;font-weight:800;color:var(--muted);padding:6px 0;text-transform:uppercase}
+.cal-day{min-height:70px;background:var(--bg);border-radius:10px;padding:5px;position:relative;transition:all .3s;cursor:pointer}
+.cal-day:hover{background:rgba(199,125,255,0.1);transform:scale(1.02)}
+.cal-day.empty{background:transparent;cursor:default}
+.cal-day.today{background:rgba(199,125,255,0.15);border:2px solid var(--purple)}
+.cal-day.has-expense{background:rgba(255,107,157,0.08)}
+.cal-day-num{font-size:.75rem;font-weight:800;color:var(--text)}
+.cal-day.today .cal-day-num{color:var(--purple)}
+.cal-dots{display:flex;flex-wrap:wrap;gap:2px;margin-top:3px}
+.cal-dot{width:6px;height:6px;border-radius:50%}
+.cal-dot.expense{background:var(--pink)}
+.cal-dot.income{background:var(--green)}
+.cal-amount{font-size:.62rem;font-weight:800;color:var(--pink);margin-top:2px}
+
+/* SAVINGS GOALS */
+.goal-card{background:white;border-radius:18px;padding:18px;box-shadow:0 4px 20px rgba(100,50,180,0.08);margin-bottom:14px;transition:transform .3s}
+.goal-card:hover{transform:translateY(-2px)}
+.goal-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.goal-emoji{font-size:2rem}
+.goal-title{font-weight:900;font-size:1rem;flex:1}
+.goal-target{font-size:.8rem;color:var(--muted);font-weight:600}
+.goal-bar-wrap{margin-bottom:10px}
+.goal-bar{height:12px;background:var(--border);border-radius:20px;overflow:hidden}
+.goal-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--mint),var(--purple));transition:width 1.5s cubic-bezier(.4,0,.2,1)}
+.goal-fill.done{background:linear-gradient(90deg,var(--green),var(--mint))}
+.goal-stats{display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;margin-top:5px}
+.goal-pct{color:var(--purple);font-weight:900}
+.goal-actions{display:flex;gap:8px;margin-top:10px}
+.goal-btn{padding:6px 14px;border-radius:10px;border:none;font-family:'Nunito',sans-serif;font-weight:700;font-size:.78rem;cursor:pointer;transition:all .3s}
+.goal-btn.add{background:linear-gradient(135deg,var(--mint),var(--blue));color:white}
+.goal-btn.delete{background:#FFE0EC;color:var(--pink)}
+.goal-btn:hover{transform:translateY(-1px)}
+.goal-complete-badge{padding:4px 12px;border-radius:20px;background:linear-gradient(135deg,var(--green),var(--mint));color:white;font-size:.75rem;font-weight:800}
+.goals-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(45,27,105,0.5);backdrop-filter:blur(8px);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:white;border-radius:24px;padding:32px;width:460px;max-width:95vw;box-shadow:0 30px 80px rgba(45,27,105,0.3);transform:translateY(40px) scale(.95);transition:all .4s cubic-bezier(.34,1.56,.64,1);max-height:90vh;overflow-y:auto}
+.modal-overlay.open .modal{transform:translateY(0) scale(1)}
+.modal-title{font-size:1.4rem;font-weight:900;margin-bottom:20px;text-align:center}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-weight:700;color:var(--text);margin-bottom:5px;font-size:.84rem}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 13px;border:2.5px solid var(--border);border-radius:12px;font-family:'Nunito',sans-serif;font-size:.9rem;color:var(--text);background:#FDFAFF;transition:all .3s;outline:none}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--purple);background:white;box-shadow:0 0 0 3px rgba(199,125,255,0.15)}
+.form-group textarea{height:70px;resize:none}
+.type-toggle{display:flex;gap:8px;margin-bottom:14px}
+.type-btn{flex:1;padding:10px;border-radius:12px;border:2.5px solid var(--border);background:white;font-family:'Nunito',sans-serif;font-weight:800;cursor:pointer;transition:all .3s;font-size:.9rem}
+.type-btn.expense.active{border-color:var(--pink);background:rgba(255,107,157,0.1);color:var(--pink)}
+.type-btn.income.active{border-color:var(--green);background:rgba(82,200,120,0.1);color:var(--green)}
+.modal-btn-row{display:flex;gap:10px;margin-top:16px}
+.btn-cancel{flex:1;padding:12px;background:var(--bg);border:2.5px solid var(--border);border-radius:12px;font-family:'Nunito',sans-serif;font-weight:700;cursor:pointer;color:var(--muted);font-size:.9rem;transition:all .3s}
+.btn-save{flex:2;padding:12px;background:linear-gradient(135deg,var(--pink),var(--purple));border:none;border-radius:12px;color:white;font-family:'Nunito',sans-serif;font-weight:800;cursor:pointer;font-size:.9rem;transition:all .3s}
+.btn-save:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(255,107,157,0.4)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;z-index:9999;background:white;border-radius:14px;padding:12px 18px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(100,50,180,0.2);font-weight:700;font-size:.88rem;color:var(--text);transform:translateY(80px);opacity:0;transition:all .4s cubic-bezier(.34,1.56,.64,1);border-left:4px solid var(--mint)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.error{border-color:var(--pink)}
+.toast.warning{border-color:var(--yellow)}
+
+/* CONFETTI */
+#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:9998}
+.sticker{position:fixed;pointer-events:none;z-index:9997;animation:stickerFloat .8s cubic-bezier(.34,1.56,.64,1) both,stickerFade 2s .5s ease forwards;font-size:2.2rem}
+@keyframes stickerFloat{from{opacity:0;transform:translateY(20px)scale(0)}to{opacity:1;transform:translateY(0)scale(1)}}
+@keyframes stickerFade{to{opacity:0;transform:translateY(-40px)scale(.5)}}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-state .empty-emoji{font-size:3.5rem;display:block;margin-bottom:10px;animation:bounce 2s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+/* LEGEND */
+.cat-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.legend-item{display:flex;align-items:center;gap:4px;font-size:.72rem;font-weight:700}
+.legend-dot{width:9px;height:9px;border-radius:50%}
+
+/* TABS */
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* INCOME/EXPENSE toggle pills in stats */
+.net-positive{color:var(--green)}
+.net-negative{color:var(--pink)}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:var(--purple)}
+
+@media(max-width:1300px){.stats-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1000px){.charts-row{grid-template-columns:1fr}.chart-card.wide{grid-column:span 1}.goals-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">🌸</span>
+    <div class="logo-name">CutieSpend</div>
+  </div>
+  <div class="user-card">
+    <div class="user-avatar">{{ session.avatar }}</div>
+    <div>
+      <div class="user-name">{{ session.username }}</div>
+      <div class="user-label">💜 Money Manager</div>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-item active" id="nav-overview" onclick="showTab('overview',this)">
+      <span class="nav-icon">🏠</span> Dashboard
+    </div>
+    <div class="nav-item" id="nav-transactions" onclick="showTab('transactions',this)">
+      <span class="nav-icon">📋</span> Transactions
+      <span class="nav-badge" id="exp-count-badge">{{ all_rows|length }}</span>
+    </div>
+    <div class="nav-item" id="nav-income" onclick="showTab('income',this)">
+      <span class="nav-icon">💵</span> Income vs Expense
+    </div>
+    <div class="nav-item" id="nav-calendar" onclick="showTab('calendar',this)">
+      <span class="nav-icon">📅</span> Calendar
+    </div>
+    <div class="nav-item" id="nav-goals" onclick="showTab('goals',this)">
+      <span class="nav-icon">🎯</span> Savings Goals
+      <span class="nav-badge" style="background:var(--mint);color:#2D1B69">{{ goals|length }}</span>
+    </div>
+    <div class="nav-item" id="nav-budget" onclick="showTab('budget',this)">
+      <span class="nav-icon">💰</span> Budget
+    </div>
+    <div class="nav-item" onclick="openModal()">
+      <span class="nav-icon">➕</span> Add Transaction
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="/logout" class="logout-btn"><span>🚪</span> Logout</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <div class="page-title">Hi, <span>{{ session.username }}! {{ session.avatar }}</span></div>
+      <div style="color:var(--muted);font-size:.82rem;margin-top:3px;font-weight:600">{{ now.strftime('%B %Y') }} ✨</div>
+    </div>
+    <div class="topbar-right">
+      <select class="month-select" id="month-filter" onchange="filterMonth()">
+        {% set months=['January','February','March','April','May','June','July','August','September','October','November','December'] %}
+        {% for y in range(now.year,1999,-1) %}
+          {% set max_m=now.month if y==now.year else 12 %}
+          {% for m in range(max_m,0,-1) %}
+            {% set val='%d-%02d'|format(y,m) %}
+            <option value="{{ val }}" {% if val==this_month %}selected{% endif %}>{{ months[m-1] }} {{ y }}</option>
+          {% endfor %}
+        {% endfor %}
+      </select>
+      <button class="btn-add" onclick="openModal()">➕ Add</button>
+    </div>
+  </div>
+
+  <!-- BUDGET ALERT BANNER -->
+  {% if budget_alert %}
+  <div class="alert-banner {{ budget_alert.type }}" id="alert-banner">
+    <span class="alert-icon">{% if budget_alert.type=='danger' %}🚨{% else %}⚠️{% endif %}</span>
+    <div style="flex:1">{{ budget_alert.msg }}</div>
+    <button onclick="document.getElementById('alert-banner').remove()" style="background:none;border:none;cursor:pointer;font-size:1.1rem;color:inherit">✕</button>
+  </div>
+  {% endif %}
+
+  <!-- ===== OVERVIEW TAB ===== -->
+  <div id="tab-overview" class="tab-content active">
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card pink" style="animation-delay:.1s">
+        <div class="stat-icon">💸</div>
+        <div class="stat-label">Total Spent</div>
+        <div class="stat-value">${{ "%.2f"|format(total_expense) }}</div>
+        <div class="stat-sub">{{ expenses|length }} expenses</div>
+      </div>
+      <div class="stat-card green" style="animation-delay:.15s">
+        <div class="stat-icon">💵</div>
+        <div class="stat-label">Total Income</div>
+        <div class="stat-value" style="color:var(--green)">${{ "%.2f"|format(total_income) }}</div>
+        <div class="stat-sub">{{ incomes|length }} income entries</div>
+      </div>
+      <div class="stat-card purple" style="animation-delay:.2s">
+        <div class="stat-icon">📊</div>
+        <div class="stat-label">Net Balance</div>
+        <div class="stat-value {% if net>=0 %}net-positive{% else %}net-negative{% endif %}">${{ "%.2f"|format(net) }}</div>
+        <div class="stat-sub">{% if net>=0 %}✅ In profit{% else %}❗ Deficit{% endif %}</div>
+      </div>
+      <div class="stat-card mint" style="animation-delay:.25s">
+        <div class="stat-icon">🎯</div>
+        <div class="stat-label">Budget Left</div>
+        <div class="stat-value">${{ "%.2f"|format([budget-total_expense,0]|max) }}</div>
+        {% set pct=(total_expense/budget*100)|int if budget>0 else 0 %}
+        <div class="budget-bar"><div class="budget-fill {% if pct>90%}danger{% elif pct>70 %}warning{% endif %}" style="width:{{ [pct,100]|min }}%"></div></div>
+      </div>
+      <div class="stat-card yellow" style="animation-delay:.3s">
+        <div class="stat-icon">🎯</div>
+        <div class="stat-label">Savings Goals</div>
+        <div class="stat-value">{{ goals|length }}</div>
+        <div class="stat-sub">{% set done=goals|selectattr('current_amount','>=',goals|map(attribute='target_amount')|list|first if goals else 0)|list|length %}active goals</div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts-row">
+      <div class="chart-card wide">
+        <div class="chart-title">📅 Daily Overview — {{ now.strftime('%B %Y') }}</div>
+        <canvas id="dailyChart" height="130"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">🍩 By Category</div>
+        <canvas id="donutChart" height="160"></canvas>
+        <div class="cat-legend" id="cat-legend"></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="chart-card">
+        <div class="chart-title">📊 6-Month Trend</div>
+        <canvas id="monthlyChart" height="200"></canvas>
+      </div>
+      <div class="expenses-card">
+        <div class="expenses-header">
+          <div class="chart-title" style="margin-bottom:0">🧾 Recent Transactions</div>
+          <button onclick="showTab('transactions',document.getElementById('nav-transactions'))" style="background:none;border:none;color:var(--purple);font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;font-size:.82rem">See all →</button>
+        </div>
+        {% if all_rows %}
+          {% for e in all_rows[:6] %}
+          <div class="expense-item" id="exp-{{ e.id }}">
+            <div class="exp-emoji-wrap" style="background:{{ loop.cycle('#FFF3E0','#F3E5F5','#E3F2FD','#E8F5E9','#FCE4EC') }}">
+              {{ {'food':'🍔','shop':'🛍️','car':'🚗','film':'🎬','pill':'💊','book':'📚','bill':'⚡','plane':'✈️','money':'💸','laptop':'💻','chart':'📈'}.get(e.emoji,'💸') }}
+            </div>
+            <div class="exp-info">
+              <div class="exp-title">{{ e.title }}</div>
+              <div class="exp-meta">{{ e.date }} • {{ e.category }}</div>
+            </div>
+            <span class="exp-type-badge {{ e.type }}">{{ '💵 Income' if e.type=='income' else '💸 Expense' }}</span>
+            <div class="exp-amount {{ e.type }}">{{ '+' if e.type=='income' else '-' }}${{ "%.2f"|format(e.amount) }}</div>
+            <button class="exp-delete" onclick="deleteExpense({{ e.id }},this)">🗑️</button>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state"><span class="empty-emoji">🌸</span><p>No transactions yet!<br>Add your first one ✨</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TRANSACTIONS TAB ===== -->
+  <div id="tab-transactions" class="tab-content">
+    <div class="expenses-card">
+      <div class="expenses-header">
+        <div class="chart-title" style="margin-bottom:0">🧾 All Transactions</div>
+        <button class="btn-add" onclick="openModal()" style="padding:8px 16px;font-size:.82rem">➕ Add</button>
+      </div>
+      <div class="search-bar"><span class="search-icon">🔍</span><input type="text" id="search-input" placeholder="Search transactions..." oninput="filterTransactions()"></div>
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+        <button class="filter-btn" onclick="setFilter('expense',this)">💸 Expenses</button>
+        <button class="filter-btn" onclick="setFilter('income',this)">💵 Income</button>
+        <button class="filter-btn" onclick="setFilter('Food & Drinks',this)">🍔 Food</button>
+        <button class="filter-btn" onclick="setFilter('Shopping',this)">🛍️ Shopping</button>
+        <button class="filter-btn" onclick="setFilter('Transport',this)">🚗 Transport</button>
+        <button class="filter-btn" onclick="setFilter('Bills',this)">⚡ Bills</button>
+        <button class="filter-btn" onclick="setFilter('Health',this)">💊 Health</button>
+      </div>
+      <div id="all-transactions-list">
+        {% if all_rows %}
+          {% for e in all_rows %}
+          <div class="expense-item trans-item" id="all-exp-{{ e.id }}"
+               data-type="{{ e.type }}" data-category="{{ e.category }}"
+               data-title="{{ e.title|lower }}">
+            <div class="exp-emoji-wrap" style="background:{{ loop.cycle('#FFF3E0','#F3E5F5','#E3F2FD','#E8F5E9','#FCE4EC') }}">
+              {{ {'food':'🍔','shop':'🛍️','car':'🚗','film':'🎬','pill':'💊','book':'📚','bill':'⚡','plane':'✈️','money':'💸','laptop':'💻','chart':'📈'}.get(e.emoji,'💸') }}
+            </div>
+            <div class="exp-info">
+              <div class="exp-title">{{ e.title }}</div>
+              <div class="exp-meta">📅 {{ e.date }} • {{ e.category }}</div>
+            </div>
+            <span class="exp-type-badge {{ e.type }}">{{ '💵 Income' if e.type=='income' else '💸 Expense' }}</span>
+            <div class="exp-amount {{ e.type }}">{{ '+' if e.type=='income' else '-' }}${{ "%.2f"|format(e.amount) }}</div>
+            <button class="exp-delete" onclick="deleteExpense({{ e.id }},this)">🗑️</button>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state"><span class="empty-emoji">🌸</span><p>No transactions this month!</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== INCOME VS EXPENSE TAB ===== -->
+  <div id="tab-income" class="tab-content">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+      <div class="stat-card pink"><div class="stat-icon">💸</div><div class="stat-label">Total Expenses</div><div class="stat-value">${{ "%.2f"|format(total_expense) }}</div><div class="stat-sub">{{ expenses|length }} transactions</div></div>
+      <div class="stat-card green"><div class="stat-icon">💵</div><div class="stat-label">Total Income</div><div class="stat-value" style="color:var(--green)">${{ "%.2f"|format(total_income) }}</div><div class="stat-sub">{{ incomes|length }} transactions</div></div>
+    </div>
+    <div class="chart-card" style="margin-bottom:14px">
+      <div class="chart-title">📊 Income vs Expense — Daily</div>
+      <canvas id="incExpDailyChart" height="120"></canvas>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="chart-card">
+        <div class="chart-title">📈 6-Month Income vs Expense</div>
+        <canvas id="incExpMonthlyChart" height="200"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">🍕 Expense by Category</div>
+        <canvas id="incExpDonut" height="200"></canvas>
+      </div>
+    </div>
+    <div class="chart-card" style="margin-top:14px">
+      <div class="chart-title">💰 Net Balance — {{ now.strftime('%B %Y') }}</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:40px;padding:20px 0">
+        <div style="text-align:center">
+          <div style="font-size:2.5rem">💵</div>
+          <div style="font-size:2rem;font-weight:900;color:var(--green)">${{ "%.2f"|format(total_income) }}</div>
+          <div style="font-size:.82rem;color:var(--muted);font-weight:700">INCOME</div>
+        </div>
+        <div style="font-size:2rem;color:var(--muted)">−</div>
+        <div style="text-align:center">
+          <div style="font-size:2.5rem">💸</div>
+          <div style="font-size:2rem;font-weight:900;color:var(--pink)">${{ "%.2f"|format(total_expense) }}</div>
+          <div style="font-size:.82rem;color:var(--muted);font-weight:700">EXPENSE</div>
+        </div>
+        <div style="font-size:2rem;color:var(--muted)">=</div>
+        <div style="text-align:center">
+          <div style="font-size:2.5rem">{{ '🎉' if net>=0 else '😬' }}</div>
+          <div style="font-size:2rem;font-weight:900" class="{{ 'net-positive' if net>=0 else 'net-negative' }}">${{ "%.2f"|format(net|abs) }}</div>
+          <div style="font-size:.82rem;color:var(--muted);font-weight:700">{{ 'PROFIT' if net>=0 else 'DEFICIT' }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CALENDAR TAB ===== -->
+  <div id="tab-calendar" class="tab-content">
+    <div class="chart-card">
+      <div class="chart-title">📅 {{ now.strftime('%B %Y') }} — Expense Calendar</div>
+      <div class="calendar-grid" id="calendar-grid">
+        <!-- Headers -->
+        {% for d in ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] %}
+        <div class="cal-header">{{ d }}</div>
+        {% endfor %}
+        <!-- Days -->
+        {% set first_day = now.replace(day=1).weekday() %}
+        {% set first_day_sun = (first_day + 1) % 7 %}
+        {% for i in range(first_day_sun) %}
+        <div class="cal-day empty"></div>
+        {% endfor %}
+        {% for day in range(1, days_in_month+1) %}
+          {% set date_str = '%d-%02d-%02d'|format(now.year, now.month, day) %}
+          {% set day_entries = cal_data.get(date_str, []) %}
+          {% set day_exp = day_entries|selectattr('type','==','expense')|list %}
+          {% set day_inc = day_entries|selectattr('type','==','income')|list %}
+          {% set is_today = (day == now.day and now.strftime('%Y-%m') == this_month) %}
+          <div class="cal-day {% if day_entries %}has-expense{% endif %} {% if is_today %}today{% endif %}"
+               onclick="showDayDetail('{{ date_str }}')">
+            <div class="cal-day-num">{{ day }}</div>
+            <div class="cal-dots">
+              {% for e in day_exp[:3] %}<div class="cal-dot expense" title="{{ e.title }}"></div>{% endfor %}
+              {% for e in day_inc[:2] %}<div class="cal-dot income" title="{{ e.title }}"></div>{% endfor %}
+            </div>
+            {% if day_exp %}
+            <div class="cal-amount">-${{ "%.0f"|format(day_exp|sum(attribute='amount')) }}</div>
+            {% endif %}
+            {% if day_inc %}
+            <div class="cal-amount" style="color:var(--green)">+${{ "%.0f"|format(day_inc|sum(attribute='amount')) }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      <div style="display:flex;gap:16px;margin-top:14px;font-size:.8rem;font-weight:700;color:var(--muted)">
+        <div style="display:flex;align-items:center;gap:5px"><div style="width:10px;height:10px;border-radius:50%;background:var(--pink)"></div>Expense</div>
+        <div style="display:flex;align-items:center;gap:5px"><div style="width:10px;height:10px;border-radius:50%;background:var(--green)"></div>Income</div>
+        <div style="display:flex;align-items:center;gap:5px"><div style="width:12px;height:12px;border-radius:3px;background:rgba(199,125,255,0.2);border:2px solid var(--purple)"></div>Today</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SAVINGS GOALS TAB ===== -->
+  <div id="tab-goals" class="tab-content">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div class="chart-title" style="margin-bottom:0">🎯 My Savings Goals</div>
+      <button class="btn-add" onclick="openGoalModal()">✨ New Goal</button>
+    </div>
+    {% if goals %}
+    <div class="goals-grid">
+      {% for g in goals %}
+      {% set pct = [((g.current_amount/g.target_amount)*100)|int, 100]|min if g.target_amount > 0 else 0 %}
+      <div class="goal-card" id="goal-{{ g.id }}">
+        <div class="goal-header">
+          <div class="goal-emoji">{{ g.emoji }}</div>
+          <div>
+            <div class="goal-title">{{ g.title }}</div>
+            <div class="goal-target">Target: ${{ "%.2f"|format(g.target_amount) }}{% if g.deadline %} • Due: {{ g.deadline }}{% endif %}</div>
+          </div>
+          {% if pct >= 100 %}<span class="goal-complete-badge">🎉 Done!</span>{% endif %}
+        </div>
+        <div class="goal-bar-wrap">
+          <div class="goal-bar"><div class="goal-fill {% if pct>=100 %}done{% endif %}" style="width:{{ pct }}%"></div></div>
+          <div class="goal-stats">
+            <span>${{ "%.2f"|format(g.current_amount) }} saved</span>
+            <span class="goal-pct">{{ pct }}%</span>
+          </div>
+        </div>
+        <div style="font-size:.8rem;color:var(--muted);font-weight:600;margin-bottom:8px">
+          ${{ "%.2f"|format([g.target_amount-g.current_amount,0]|max) }} more to go 🌟
+        </div>
+        <div class="goal-actions">
+          <button class="goal-btn add" onclick="openAddToGoal({{ g.id }}, '{{ g.title }}', {{ g.target_amount }}, {{ g.current_amount }})">➕ Add Savings</button>
+          <button class="goal-btn delete" onclick="deleteGoal({{ g.id }})">🗑️ Delete</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><span class="empty-emoji">🎯</span><p>No savings goals yet!<br>Create your first goal ✨</p></div>
+    {% endif %}
+  </div>
+
+  <!-- ===== BUDGET TAB ===== -->
+  <div id="tab-budget" class="tab-content">
+    <div class="chart-card" style="margin-bottom:14px">
+      <div class="chart-title">🎯 Budget — {{ now.strftime('%B %Y') }}</div>
+      <div style="display:flex;gap:32px;flex-wrap:wrap;margin-bottom:20px">
+        <div><div style="font-size:.75rem;font-weight:700;color:var(--muted)">BUDGET</div><div style="font-size:2.2rem;font-weight:900;color:var(--purple)">${{ "%.2f"|format(budget) }}</div></div>
+        <div><div style="font-size:.75rem;font-weight:700;color:var(--muted)">SPENT</div><div style="font-size:2.2rem;font-weight:900;color:var(--pink)">${{ "%.2f"|format(total_expense) }}</div></div>
+        <div><div style="font-size:.75rem;font-weight:700;color:var(--muted)">REMAINING</div><div style="font-size:2.2rem;font-weight:900;color:var(--mint)">${{ "%.2f"|format([budget-total_expense,0]|max) }}</div></div>
+        <div><div style="font-size:.75rem;font-weight:700;color:var(--muted)">ALERT AT</div><div style="font-size:2.2rem;font-weight:900;color:var(--yellow)">{{ alert_pct }}%</div></div>
+      </div>
+      {% set pct=(total_expense/budget*100)|int if budget>0 else 0 %}
+      <div style="display:flex;justify-content:space-between;font-size:.82rem;font-weight:700;color:var(--muted);margin-bottom:6px"><span>Budget usage</span><span>{{ [pct,100]|min }}%</span></div>
+      <div style="height:18px;background:var(--border);border-radius:20px;overflow:hidden">
+        <div class="budget-fill {% if pct>90 %}danger{% elif pct>70 %}warning{% endif %}" style="width:{{ [pct,100]|min }}%;height:100%"></div>
+      </div>
+      <button class="btn-add" style="margin-top:16px;padding:11px 22px;width:auto" onclick="openBudgetModal()">✏️ Edit Budget & Alert</button>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">💰 Spending by Category</div>
+      {% for cat, amt in cat_data.items() %}
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-weight:700;font-size:.88rem">{{ cat }}</span><span style="font-weight:900;color:var(--purple)">${{ "%.2f"|format(amt) }}</span></div>
+        <div class="budget-bar" style="height:9px"><div class="budget-fill" style="width:{{ (amt/total_expense*100)|int if total_expense>0 else 0 }}%;background:linear-gradient(90deg,var(--pink),var(--purple))"></div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</main>
+
+<!-- ADD TRANSACTION MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-title">✨ Add Transaction ✨</div>
+    <div class="type-toggle">
+      <button class="type-btn expense active" id="type-expense" onclick="setType('expense')">💸 Expense</button>
+      <button class="type-btn income" id="type-income" onclick="setType('income')">💵 Income</button>
+    </div>
+    <div class="form-group"><label>🏷️ Title</label><input type="text" id="exp-title" placeholder="e.g. Coffee, Salary..."></div>
+    <div class="form-group"><label>💵 Amount ($)</label><input type="number" id="exp-amount" placeholder="0.00" step="0.01" min="0"></div>
+    <div class="form-group"><label>📁 Category</label>
+      <select id="exp-category">
+        <option value="Food & Drinks">🍔 Food & Drinks</option>
+        <option value="Shopping">🛍️ Shopping</option>
+        <option value="Transport">🚗 Transport</option>
+        <option value="Entertainment">🎬 Entertainment</option>
+        <option value="Health">💊 Health</option>
+        <option value="Education">📚 Education</option>
+        <option value="Bills">⚡ Bills</option>
+        <option value="Travel">✈️ Travel</option>
+        <option value="Salary">💼 Salary</option>
+        <option value="Freelance">💻 Freelance</option>
+        <option value="Investment">📈 Investment</option>
+        <option value="Other">💸 Other</option>
+      </select>
+    </div>
+    <div class="form-group"><label>📅 Date</label><input type="date" id="exp-date"></div>
+    <div class="form-group"><label>📝 Note (optional)</label><textarea id="exp-note" placeholder="Any extra details..."></textarea></div>
+    <div class="modal-btn-row">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveExpense()">💾 Save!</button>
+    </div>
+  </div>
+</div>
+
+<!-- BUDGET MODAL -->
+<div class="modal-overlay" id="budget-modal-overlay" onclick="if(event.target.id==='budget-modal-overlay')closeBudgetModal()">
+  <div class="modal">
+    <div class="modal-title">🎯 Set Budget & Alert</div>
+    <div class="form-group"><label>💵 Monthly Budget ($)</label><input type="number" id="budget-amount" placeholder="e.g. 500" step="0.01" min="0" value="{{ budget }}"></div>
+    <div class="form-group">
+      <label>🔔 Alert me when I reach (%) <span id="alert-pct-display" style="color:var(--purple)">{{ alert_pct }}%</span></label>
+      <input type="range" id="budget-alert-pct" min="50" max="100" value="{{ alert_pct }}" oninput="document.getElementById('alert-pct-display').textContent=this.value+'%'" style="width:100%;accent-color:var(--purple)">
+    </div>
+    <div class="modal-btn-row">
+      <button class="btn-cancel" onclick="closeBudgetModal()">Cancel</button>
+      <button class="btn-save" onclick="saveBudget()">🎯 Save Budget!</button>
+    </div>
+  </div>
+</div>
+
+<!-- SAVINGS GOAL MODAL -->
+<div class="modal-overlay" id="goal-modal-overlay" onclick="if(event.target.id==='goal-modal-overlay')closeGoalModal()">
+  <div class="modal">
+    <div class="modal-title" id="goal-modal-title">🎯 New Savings Goal</div>
+    <div class="form-group"><label>🏷️ Goal Name</label><input type="text" id="goal-title" placeholder="e.g. New Phone, Vacation..."></div>
+    <div class="form-group"><label>💰 Target Amount ($)</label><input type="number" id="goal-target" placeholder="e.g. 1000" step="0.01" min="0"></div>
+    <div class="form-group"><label>💵 Already Saved ($)</label><input type="number" id="goal-current" placeholder="0.00" step="0.01" min="0" value="0"></div>
+    <div class="form-group"><label>📅 Deadline (optional)</label><input type="date" id="goal-deadline"></div>
+    <div class="form-group">
+      <label>🎨 Pick an Emoji</label>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+        {% for e in ['🏖️','📱','🚗','🏠','✈️','💍','🎓','💻','🎮','👗','🎸','🏋️','🌍','💰','🎯'] %}
+        <div onclick="selectGoalEmoji('{{e}}',this)" style="width:36px;height:36px;border-radius:10px;border:2px solid var(--border);background:#FDFAFF;font-size:1.3rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s" class="emoji-pick {% if loop.first %}selected-emoji{% endif %}">{{e}}</div>
+        {% endfor %}
+      </div>
+      <input type="hidden" id="goal-emoji" value="🎯">
+    </div>
+    <div class="modal-btn-row">
+      <button class="btn-cancel" onclick="closeGoalModal()">Cancel</button>
+      <button class="btn-save" onclick="saveGoal()">🎯 Create Goal!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD TO GOAL MODAL -->
+<div class="modal-overlay" id="addgoal-modal-overlay" onclick="if(event.target.id==='addgoal-modal-overlay')closeAddToGoalModal()">
+  <div class="modal">
+    <div class="modal-title">💰 Add to Savings</div>
+    <div id="addgoal-info" style="background:var(--bg);border-radius:12px;padding:14px;margin-bottom:16px;font-weight:700;font-size:.9rem"></div>
+    <div class="form-group"><label>💵 Amount to Add ($)</label><input type="number" id="addgoal-amount" placeholder="0.00" step="0.01" min="0"></div>
+    <input type="hidden" id="addgoal-id">
+    <input type="hidden" id="addgoal-current">
+    <div class="modal-btn-row">
+      <button class="btn-cancel" onclick="closeAddToGoalModal()">Cancel</button>
+      <button class="btn-save" onclick="saveToGoal()">💰 Add Savings!</button>
+    </div>
+  </div>
+</div>
+
+<!-- DAY DETAIL MODAL -->
+<div class="modal-overlay" id="day-modal-overlay" onclick="if(event.target.id==='day-modal-overlay')document.getElementById('day-modal-overlay').classList.remove('open')">
+  <div class="modal">
+    <div class="modal-title" id="day-modal-title">📅 Day Details</div>
+    <div id="day-modal-content"></div>
+    <button class="btn-cancel" style="width:100%;margin-top:12px" onclick="document.getElementById('day-modal-overlay').classList.remove('open')">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ────────────────────────────────────────────────────────────────────
+const catData    = {{ cat_data|tojson }};
+const dailyExp   = {{ daily_exp|tojson }};
+const dailyInc   = {{ daily_inc|tojson }};
+const monthlyD   = {{ monthly|tojson }};
+const calData    = {{ cal_data|tojson }};
+const currentMonth = "{{ this_month }}";
+const COLORS = ['#FF6B9D','#C77DFF','#63E6BE','#FFD93D','#FF8B6A','#74B9FF','#A8E6CF','#FFB3C1','#B5EAD7','#FFDAC1'];
+const EMOJI_MAP = {food:'🍔',shop:'🛍️',car:'🚗',film:'🎬',pill:'💊',book:'📚',bill:'⚡',plane:'✈️',money:'💸',laptop:'💻',chart:'📈'};
+
+Chart.defaults.font.family = 'Nunito';
+
+// ── CHARTS ──────────────────────────────────────────────────────────────────
+function initCharts() {
+  // Daily line chart
+  const days = Object.keys(dailyExp);
+  const ctx1 = document.getElementById('dailyChart').getContext('2d');
+  const g1 = ctx1.createLinearGradient(0,0,0,180);
+  g1.addColorStop(0,'rgba(255,107,157,0.3)'); g1.addColorStop(1,'rgba(255,107,157,0)');
+  const g2 = ctx1.createLinearGradient(0,0,0,180);
+  g2.addColorStop(0,'rgba(82,200,120,0.3)'); g2.addColorStop(1,'rgba(82,200,120,0)');
+  new Chart(ctx1, {
+    type:'line',
+    data:{labels:days.map(d=>''+d),datasets:[
+      {label:'Expense',data:Object.values(dailyExp),borderColor:'#FF6B9D',borderWidth:2.5,backgroundColor:g1,fill:true,tension:.4,pointRadius:2.5,pointBackgroundColor:'#FF6B9D',pointBorderColor:'white',pointBorderWidth:2},
+      {label:'Income',data:Object.values(dailyInc),borderColor:'#52C878',borderWidth:2.5,backgroundColor:g2,fill:true,tension:.4,pointRadius:2.5,pointBackgroundColor:'#52C878',pointBorderColor:'white',pointBorderWidth:2}
+    ]},
+    options:{plugins:{legend:{position:'top',labels:{font:{weight:'700',size:11},usePointStyle:true}}},scales:{x:{grid:{display:false},ticks:{font:{weight:'700',size:9},color:'#9B7FB6',maxTicksLimit:15}},y:{grid:{color:'#F0E6F8'},ticks:{font:{weight:'700',size:9},color:'#9B7FB6',callback:v=>'$'+v}}}}
+  });
+
+  // Donut
+  const cats = Object.keys(catData);
+  const catAmts = Object.values(catData);
+  if(cats.length > 0){
+    new Chart(document.getElementById('donutChart'), {
+      type:'doughnut',
+      data:{labels:cats,datasets:[{data:catAmts,backgroundColor:COLORS,borderWidth:0,hoverOffset:8}]},
+      options:{cutout:'65%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` $${ctx.raw.toFixed(2)}`}}}}
+    });
+    const leg = document.getElementById('cat-legend');
+    cats.forEach((c,i)=>{leg.innerHTML+=`<div class="legend-item"><div class="legend-dot" style="background:${COLORS[i]}"></div>${c}</div>`});
+  }
+
+  // Monthly bar
+  new Chart(document.getElementById('monthlyChart'), {
+    type:'bar',
+    data:{labels:monthlyD.map(m=>m.month),datasets:[
+      {label:'Expense',data:monthlyD.map(m=>m.expense),backgroundColor:'#FF6B9D',borderRadius:8,borderSkipped:false},
+      {label:'Income',data:monthlyD.map(m=>m.income),backgroundColor:'#52C878',borderRadius:8,borderSkipped:false}
+    ]},
+    options:{plugins:{legend:{position:'top',labels:{font:{weight:'700',size:11},usePointStyle:true}}},scales:{x:{grid:{display:false},ticks:{font:{weight:'700',size:10},color:'#9B7FB6'}},y:{grid:{color:'#F0E6F8'},ticks:{font:{weight:'700',size:10},color:'#9B7FB6',callback:v=>'$'+v}}}}
+  });
+}
+
+// Income vs Expense tab charts (lazy init)
+let incExpChartsInited = false;
+function initIncExpCharts(){
+  if(incExpChartsInited) return;
+  incExpChartsInited = true;
+  const days = Object.keys(dailyExp);
+  const ctx = document.getElementById('incExpDailyChart').getContext('2d');
+  new Chart(ctx,{
+    type:'bar',
+    data:{labels:days.map(d=>'Day '+d),datasets:[
+      {label:'Expense',data:Object.values(dailyExp),backgroundColor:'rgba(255,107,157,0.8)',borderRadius:6,borderSkipped:false},
+      {label:'Income',data:Object.values(dailyInc),backgroundColor:'rgba(82,200,120,0.8)',borderRadius:6,borderSkipped:false}
+    ]},
+    options:{plugins:{legend:{position:'top',labels:{font:{weight:'700',size:11},usePointStyle:true}}},scales:{x:{grid:{display:false},ticks:{font:{weight:'700',size:9},color:'#9B7FB6',maxTicksLimit:15}},y:{grid:{color:'#F0E6F8'},ticks:{font:{weight:'700',size:9},color:'#9B7FB6',callback:v=>'$'+v}}}}
+  });
+  new Chart(document.getElementById('incExpMonthlyChart'),{
+    type:'bar',
+    data:{labels:monthlyD.map(m=>m.month),datasets:[
+      {label:'Expense',data:monthlyD.map(m=>m.expense),backgroundColor:'#FF6B9D',borderRadius:8,borderSkipped:false},
+      {label:'Income',data:monthlyD.map(m=>m.income),backgroundColor:'#52C878',borderRadius:8,borderSkipped:false}
+    ]},
+    options:{plugins:{legend:{position:'top',labels:{font:{weight:'700',size:11},usePointStyle:true}}},scales:{x:{grid:{display:false},ticks:{font:{weight:'700',size:10},color:'#9B7FB6'}},y:{grid:{color:'#F0E6F8'},ticks:{font:{weight:'700',size:10},color:'#9B7FB6',callback:v=>'$'+v}}}}
+  });
+  const cats=Object.keys(catData); const catAmts=Object.values(catData);
+  if(cats.length>0){
+    new Chart(document.getElementById('incExpDonut'),{
+      type:'doughnut',
+      data:{labels:cats,datasets:[{data:catAmts,backgroundColor:COLORS,borderWidth:0,hoverOffset:8}]},
+      options:{cutout:'55%',plugins:{legend:{position:'bottom',labels:{font:{weight:'700',size:10},usePointStyle:true}},tooltip:{callbacks:{label:ctx=>` $${ctx.raw.toFixed(2)}`}}}}
+    });
+  }
+}
+
+// ── TAB NAVIGATION ─────────────────────────────────────────────────────────
+function showTab(tab, navEl) {
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(navEl) navEl.classList.add('active');
+  if(tab==='income') setTimeout(initIncExpCharts, 100);
+}
+
+// ── TRANSACTION TYPE TOGGLE ─────────────────────────────────────────────────
+let currentType = 'expense';
+function setType(t){
+  currentType = t;
+  document.getElementById('type-expense').classList.toggle('active', t==='expense');
+  document.getElementById('type-income').classList.toggle('active', t==='income');
+  // Update category options
+  const sel = document.getElementById('exp-category');
+  if(t==='income'){
+    sel.innerHTML = `<option value="Salary">💼 Salary</option><option value="Freelance">💻 Freelance</option><option value="Investment">📈 Investment</option><option value="Other">💸 Other</option>`;
+  } else {
+    sel.innerHTML = `<option value="Food & Drinks">🍔 Food & Drinks</option><option value="Shopping">🛍️ Shopping</option><option value="Transport">🚗 Transport</option><option value="Entertainment">🎬 Entertainment</option><option value="Health">💊 Health</option><option value="Education">📚 Education</option><option value="Bills">⚡ Bills</option><option value="Travel">✈️ Travel</option><option value="Other">💸 Other</option>`;
+  }
+}
+
+// ── MODAL ───────────────────────────────────────────────────────────────────
+function openModal(){
+  const selMonth = document.getElementById('month-filter').value;
+  const [selY,selM] = selMonth.split('-').map(Number);
+  const now = new Date();
+  const todayStr = now.toISOString().split('T')[0];
+  const curY=now.getFullYear(), curM=now.getMonth()+1;
+  const daysInSel = new Date(selY,selM,0).getDate();
+  let defaultDate;
+  if(selY===curY && selM===curM) defaultDate=todayStr;
+  else if(selY>curY||(selY===curY&&selM>curM)) defaultDate=todayStr;
+  else defaultDate=`${selY}-${String(selM).padStart(2,'0')}-${String(daysInSel).padStart(2,'0')}`;
+  const di = document.getElementById('exp-date');
+  di.min=`${selY}-${String(selM).padStart(2,'0')}-01`;
+  di.max=todayStr; di.value=defaultDate;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.getElementById('exp-title').value='';
+  document.getElementById('exp-amount').value='';
+  document.getElementById('exp-note').value='';
+  const di=document.getElementById('exp-date'); di.min=''; di.max=''; di.value='';
+  setType('expense');
+}
+function closeModalOutside(e){ if(e.target.id==='modal-overlay') closeModal(); }
+function openBudgetModal(){ document.getElementById('budget-modal-overlay').classList.add('open'); }
+function closeBudgetModal(){ document.getElementById('budget-modal-overlay').classList.remove('open'); }
+
+// ── SAVE EXPENSE ────────────────────────────────────────────────────────────
+async function saveExpense(){
+  const title=document.getElementById('exp-title').value.trim();
+  const amount=document.getElementById('exp-amount').value;
+  const category=document.getElementById('exp-category').value;
+  const date=document.getElementById('exp-date').value;
+  const note=document.getElementById('exp-note').value;
+  if(!title||!amount||!date){showToast('⚠️ Please fill all required fields!','error');return;}
+  const res = await fetch('/add_expense',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,amount,category,date,note,type:currentType})});
+  const data = await res.json();
+  if(data.success){
+    closeModal();
+    if(data.alert){
+      showToast(data.alert.msg, data.alert.type);
+    } else {
+      showToast('✅ Transaction added! 🎉');
+    }
+    launchConfetti(); spawnSticker();
+    setTimeout(()=>location.reload(),1200);
+  }
+}
+
+// ── DELETE ──────────────────────────────────────────────────────────────────
+async function deleteExpense(id, btn){
+  if(!confirm('Remove this transaction? 🗑️')) return;
+  const res = await fetch(`/delete_expense/${id}`,{method:'DELETE'});
+  const data = await res.json();
+  if(data.success){
+    ['exp-'+id,'all-exp-'+id].forEach(eid=>{
+      const el=document.getElementById(eid);
+      if(el){el.style.opacity='0';el.style.transform='translateX(20px)';setTimeout(()=>el.remove(),300);}
+    });
+    showToast('🗑️ Removed!');
+  }
+}
+
+// ── SET BUDGET ──────────────────────────────────────────────────────────────
+async function saveBudget(){
+  const amount=document.getElementById('budget-amount').value;
+  const alert_percent=document.getElementById('budget-alert-pct').value;
+  if(!amount){showToast('⚠️ Enter a budget amount!','error');return;}
+  const res=await fetch('/set_budget',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount,month:currentMonth,alert_percent})});
+  const data=await res.json();
+  if(data.success){closeBudgetModal();showToast('🎯 Budget saved!');setTimeout(()=>location.reload(),1000);}
+}
+
+// ── SAVINGS GOALS ───────────────────────────────────────────────────────────
+function openGoalModal(){
+  document.getElementById('goal-modal-overlay').classList.add('open');
+}
+function closeGoalModal(){
+  document.getElementById('goal-modal-overlay').classList.remove('open');
+  document.getElementById('goal-title').value='';
+  document.getElementById('goal-target').value='';
+  document.getElementById('goal-current').value='0';
+  document.getElementById('goal-deadline').value='';
+}
+function selectGoalEmoji(e, el){
+  document.querySelectorAll('.emoji-pick').forEach(x=>{x.style.borderColor='var(--border)';x.style.background='#FDFAFF';});
+  el.style.borderColor='var(--purple)'; el.style.background='rgba(199,125,255,0.1)';
+  document.getElementById('goal-emoji').value=e;
+}
+async function saveGoal(){
+  const title=document.getElementById('goal-title').value.trim();
+  const target=document.getElementById('goal-target').value;
+  const current=document.getElementById('goal-current').value||'0';
+  const deadline=document.getElementById('goal-deadline').value;
+  const emoji=document.getElementById('goal-emoji').value;
+  if(!title||!target){showToast('⚠️ Fill title and target!','error');return;}
+  const res=await fetch('/add_goal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,target,current,deadline,emoji})});
+  const data=await res.json();
+  if(data.success){closeGoalModal();showToast('🎯 Goal created! ✨');launchConfetti();setTimeout(()=>location.reload(),1200);}
+}
+function openAddToGoal(id, title, target, current){
+  document.getElementById('addgoal-id').value=id;
+  document.getElementById('addgoal-current').value=current;
+  document.getElementById('addgoal-info').innerHTML=`🎯 <strong>${title}</strong><br>Saved: <strong style="color:var(--green)">$${current.toFixed(2)}</strong> / Target: <strong style="color:var(--purple)">$${target.toFixed(2)}</strong>`;
+  document.getElementById('addgoal-amount').value='';
+  document.getElementById('addgoal-modal-overlay').classList.add('open');
+}
+function closeAddToGoalModal(){ document.getElementById('addgoal-modal-overlay').classList.remove('open'); }
+async function saveToGoal(){
+  const id=document.getElementById('addgoal-id').value;
+  const add=parseFloat(document.getElementById('addgoal-amount').value||0);
+  const current=parseFloat(document.getElementById('addgoal-current').value||0);
+  if(!add||add<=0){showToast('⚠️ Enter an amount!','error');return;}
+  const newAmt=current+add;
+  const res=await fetch(`/update_goal/${id}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({current:newAmt})});
+  const data=await res.json();
+  if(data.success){closeAddToGoalModal();showToast('💰 Savings added! 🎉');launchConfetti();setTimeout(()=>location.reload(),1200);}
+}
+async function deleteGoal(id){
+  if(!confirm('Delete this savings goal? 🗑️')) return;
+  const res=await fetch(`/delete_goal/${id}`,{method:'DELETE'});
+  const data=await res.json();
+  if(data.success){
+    const el=document.getElementById('goal-'+id);
+    if(el){el.style.opacity='0';el.style.transform='scale(0.9)';setTimeout(()=>el.remove(),300);}
+    showToast('🗑️ Goal deleted!');
+  }
+}
+
+// ── CALENDAR DAY DETAIL ─────────────────────────────────────────────────────
+function showDayDetail(dateStr){
+  const entries = calData[dateStr];
+  if(!entries||entries.length===0) return;
+  const [y,m,d] = dateStr.split('-');
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('day-modal-title').textContent = `📅 ${months[parseInt(m)-1]} ${parseInt(d)}, ${y}`;
+  let html='';
+  let totalExp=0, totalInc=0;
+  entries.forEach(e=>{
+    const isIncome = e.type==='income';
+    if(isIncome) totalInc+=e.amount; else totalExp+=e.amount;
+    html+=`<div style="display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;background:${isIncome?'#E8F8EE':'#FFE0EC'};margin-bottom:8px">
+      <div style="font-size:1.3rem">${isIncome?'💵':'💸'}</div>
+      <div style="flex:1"><div style="font-weight:800;font-size:.9rem">${e.title}</div><div style="font-size:.75rem;color:var(--muted);font-weight:600">${e.category}</div></div>
+      <div style="font-weight:900;color:${isIncome?'var(--green)':'var(--pink)'}">${isIncome?'+':'-'}$${e.amount.toFixed(2)}</div>
+    </div>`;
+  });
+  if(totalExp>0||totalInc>0){
+    html+=`<div style="border-top:2px solid var(--border);padding-top:10px;margin-top:6px;display:flex;gap:16px;justify-content:center;font-weight:700;font-size:.88rem">`;
+    if(totalInc>0) html+=`<span style="color:var(--green)">+$${totalInc.toFixed(2)} income</span>`;
+    if(totalExp>0) html+=`<span style="color:var(--pink)">-$${totalExp.toFixed(2)} expense</span>`;
+    html+=`</div>`;
+  }
+  document.getElementById('day-modal-content').innerHTML=html;
+  document.getElementById('day-modal-overlay').classList.add('open');
+}
+
+// ── FILTER TRANSACTIONS ─────────────────────────────────────────────────────
+let activeFilter = 'all';
+function setFilter(f, btn){
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  filterTransactions();
+}
+function filterTransactions(){
+  const q = document.getElementById('search-input')?.value.toLowerCase()||'';
+  document.querySelectorAll('.trans-item').forEach(el=>{
+    const type = el.dataset.type;
+    const cat  = el.dataset.category;
+    const title= el.dataset.title;
+    const matchFilter = activeFilter==='all' || type===activeFilter || cat===activeFilter;
+    const matchSearch = !q || title.includes(q) || cat.toLowerCase().includes(q);
+    el.style.display = (matchFilter && matchSearch) ? 'flex' : 'none';
+  });
+}
+
+// ── MONTH FILTER ────────────────────────────────────────────────────────────
+function filterMonth(){
+  const m=document.getElementById('month-filter').value;
+  window.location.href=`?month=${m}`;
+}
+
+// ── TOAST ───────────────────────────────────────────────────────────────────
+function showToast(msg, type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast'+(type==='error'?' error':type==='warning'?' warning':'');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// ── CONFETTI ─────────────────────────────────────────────────────────────────
+function launchConfetti(){
+  const canvas=document.getElementById('confetti-canvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+  const pieces=[];
+  const colors=['#FF6B9D','#C77DFF','#63E6BE','#FFD93D','#FF8B6A','#74B9FF'];
+  for(let i=0;i<100;i++){
+    pieces.push({x:Math.random()*canvas.width,y:Math.random()*-canvas.height,r:Math.random()*7+3,color:colors[Math.floor(Math.random()*colors.length)],vy:Math.random()*4+2,vx:(Math.random()-.5)*3,rot:Math.random()*360,rotV:(Math.random()-.5)*5});
+  }
+  let frame;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.fillStyle=p.color;ctx.beginPath();ctx.rect(-p.r,-p.r/2,p.r*2,p.r);ctx.fill();ctx.restore();p.y+=p.vy;p.x+=p.vx;p.rot+=p.rotV;});
+    if(pieces.some(p=>p.y<canvas.height+20)) frame=requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  draw();
+  setTimeout(()=>{cancelAnimationFrame(frame);ctx.clearRect(0,0,canvas.width,canvas.height);},4000);
+}
+const STICKERS=['🎉','✨','🌟','💸','🎊','💰','🌸','⭐','🦋','🎀'];
+function spawnSticker(){
+  const el=document.createElement('div'); el.className='sticker';
+  el.textContent=STICKERS[Math.floor(Math.random()*STICKERS.length)];
+  el.style.left=(20+Math.random()*60)+'vw'; el.style.top=(20+Math.random()*60)+'vh';
+  document.body.appendChild(el); setTimeout(()=>el.remove(),3000);
+}
+
+// ── KEYBOARD ────────────────────────────────────────────────────────────────
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeModal();closeBudgetModal();closeGoalModal();closeAddToGoalModal();document.getElementById('day-modal-overlay').classList.remove('open');}
+  if(e.key==='n'&&!document.getElementById('modal-overlay').classList.contains('open')) openModal();
+});
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', initCharts);
+</script>
+</body>
+</html>

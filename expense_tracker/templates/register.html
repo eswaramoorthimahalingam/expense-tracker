@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💰 CutieSpend - Register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --pink:#FF6B9D;--purple:#C77DFF;--mint:#63E6BE;--yellow:#FFD93D;--bg:#FFF0F8;--text:#3D2B56;--muted:#9B7FB6; }
+  body { font-family:'Nunito',sans-serif; background:var(--bg); min-height:100vh; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .blob { position:fixed; border-radius:50%; filter:blur(60px); opacity:0.35; animation:float 8s ease-in-out infinite; pointer-events:none; }
+  .blob-1 { width:400px;height:400px;background:var(--mint);top:-100px;right:-100px;animation-delay:0s; }
+  .blob-2 { width:300px;height:300px;background:var(--yellow);bottom:-50px;left:-50px;animation-delay:2s; }
+  .blob-3 { width:250px;height:250px;background:var(--pink);top:100px;left:100px;animation-delay:4s; }
+  @keyframes float { 0%,100%{transform:translateY(0)scale(1)}50%{transform:translateY(-30px)scale(1.05)} }
+  .emoji-float { position:fixed;font-size:2rem;animation:floatEmoji linear infinite;opacity:0.6;pointer-events:none; }
+  @keyframes floatEmoji { 0%{transform:translateY(110vh)rotate(0deg);opacity:0}10%{opacity:.6}90%{opacity:.6}100%{transform:translateY(-10vh)rotate(360deg);opacity:0} }
+  .card { background:rgba(255,255,255,0.85);backdrop-filter:blur(20px);border-radius:32px;padding:40px;width:440px;max-width:95vw;box-shadow:0 20px 60px rgba(199,125,255,0.2);position:relative;z-index:10;animation:cardIn .6s cubic-bezier(.34,1.56,.64,1) both; }
+  @keyframes cardIn { from{opacity:0;transform:translateY(40px)scale(0.9)}to{opacity:1;transform:translateY(0)scale(1)} }
+  .logo { text-align:center;margin-bottom:20px; }
+  .logo-emoji { font-size:3rem;display:block;animation:bounce 1.5s ease-in-out infinite; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)rotate(-5deg)}50%{transform:translateY(-10px)rotate(5deg)} }
+  .logo-title { font-family:'Pacifico',cursive;font-size:1.8rem;background:linear-gradient(135deg,var(--pink),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+  .form-group { margin:14px 0;position:relative; }
+  label { display:block;font-weight:700;color:var(--text);margin-bottom:6px;font-size:0.88rem; }
+  input { width:100%;padding:12px 16px 12px 44px;border:2.5px solid #F0E6F8;border-radius:14px;font-family:'Nunito',sans-serif;font-size:0.95rem;color:var(--text);background:#FDFAFF;transition:all .3s;outline:none; }
+  input:focus { border-color:var(--purple);background:white;box-shadow:0 0 0 4px rgba(199,125,255,0.15);transform:translateY(-2px); }
+  .input-icon { position:absolute;left:14px;bottom:12px;font-size:1.1rem; }
+  .avatar-picker { display:flex;flex-wrap:wrap;gap:8px;margin-top:8px; }
+  .avatar-option { width:44px;height:44px;border-radius:12px;border:2.5px solid #F0E6F8;background:#FDFAFF;font-size:1.5rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s; }
+  .avatar-option:hover,.avatar-option.selected { border-color:var(--purple);background:rgba(199,125,255,0.1);transform:scale(1.15); }
+  #avatar-input { display:none; }
+  .btn-primary { width:100%;padding:14px;background:linear-gradient(135deg,var(--pink),var(--purple));color:white;border:none;border-radius:16px;font-family:'Nunito',sans-serif;font-size:1.05rem;font-weight:800;cursor:pointer;transition:all .3s;margin-top:6px;position:relative;overflow:hidden; }
+  .btn-primary:hover { transform:translateY(-3px);box-shadow:0 10px 30px rgba(255,107,157,0.4); }
+  .error { background:linear-gradient(135deg,#FFE0EC,#F8D7FF);border:2px solid var(--pink);border-radius:12px;padding:12px;color:#C0306A;font-weight:700;font-size:.88rem;margin-bottom:12px; }
+  .back-link { text-align:center;margin-top:16px; }
+  .back-link a { color:var(--purple);font-weight:700;text-decoration:none;font-size:.9rem; }
+  .back-link a:hover { text-decoration:underline; }
+</style>
+</head>
+<body>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+<div class="card">
+  <div class="logo">
+    <span class="logo-emoji">🎀</span>
+    <div class="logo-title">Join CutieSpend!</div>
+    <div style="color:var(--muted);font-size:.85rem;margin-top:4px;font-weight:600;">✨ Start tracking your spending ✨</div>
+  </div>
+  {% if error %}
+  <div class="error">{{ error }}</div>
+  {% endif %}
+  <form method="POST">
+    <div class="form-group">
+      <label>👤 Username</label>
+      <span class="input-icon">🐣</span>
+      <input type="text" name="username" placeholder="Choose a username" required>
+    </div>
+    <div class="form-group">
+      <label>📧 Email (optional)</label>
+      <span class="input-icon">💌</span>
+      <input type="email" name="email" placeholder="your@email.com">
+    </div>
+    <div class="form-group">
+      <label>🔒 Password</label>
+      <span class="input-icon">🔑</span>
+      <input type="password" name="password" placeholder="Create a password" required>
+    </div>
+    <div class="form-group">
+      <label>🎭 Pick your avatar!</label>
+      <input type="hidden" name="avatar" id="avatar-input" value="🐱">
+      <div class="avatar-picker">
+        {% for a in ['🐱','🐶','🦊','🐸','🐼','🦄','🐻','🐹','🐰','🦁','🐯','🦋'] %}
+        <div class="avatar-option {% if loop.first %}selected{% endif %}" onclick="selectAvatar('{{a}}', this)">{{a}}</div>
+        {% endfor %}
+      </div>
+    </div>
+    <button type="submit" class="btn-primary">🌟 Create My Account! 🌟</button>
+  </form>
+  <div class="back-link">
+    Already have an account? <a href="/login">✨ Login here ✨</a>
+  </div>
+</div>
+<script>
+function selectAvatar(emoji, el) {
+  document.querySelectorAll('.avatar-option').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('avatar-input').value = emoji;
+}
+const emojis = ['🎀','💰','🌸','⭐','✨','💎','🍭','🦋','🌈','💜','🌟'];
+function createFloatingEmoji() {
+  const el = document.createElement('div');
+  el.className = 'emoji-float';
+  el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+  el.style.left = Math.random()*100+'vw';
+  const d = 6+Math.random()*8;
+  el.style.animation = `floatEmoji ${d}s linear forwards`;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),d*1000);
+}
+setInterval(createFloatingEmoji, 1000);
+</script>
+</body>
+</html>

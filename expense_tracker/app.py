@@ -4,12 +4,29 @@ import hashlib
 from datetime import datetime, timedelta
 import calendar
 import os
+import shutil
+import tempfile
 
 app = Flask(__name__)
 app.secret_key = 'cutie_expense_tracker_2024'
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'expense_tracker.db')
+APP_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_DB_PATH = os.path.join(APP_DIR, 'expense_tracker.db')
+IS_VERCEL = bool(os.getenv('VERCEL') or os.getenv('VERCEL_ENV'))
+DB_PATH = os.path.join(tempfile.gettempdir(), 'expense_tracker.db') if IS_VERCEL else REPO_DB_PATH
+
+def _ensure_db_present():
+    if os.path.exists(DB_PATH):
+        return
+    if IS_VERCEL and os.path.exists(REPO_DB_PATH):
+        try:
+            shutil.copyfile(REPO_DB_PATH, DB_PATH)
+            return
+        except OSError:
+            pass
+    init_db(db_path=DB_PATH)
 
 def get_db():
+    _ensure_db_present()
     if 'db' not in g:
         g.db = sqlite3.connect(DB_PATH, timeout=30, check_same_thread=False)
         g.db.row_factory = sqlite3.Row
@@ -24,8 +41,9 @@ def close_db(error=None):
     if db is not None:
         db.close()
 
-def init_db():
-    conn = sqlite3.connect(DB_PATH, timeout=30)
+def init_db(db_path=None):
+    db_path = db_path or DB_PATH
+    conn = sqlite3.connect(db_path, timeout=30)
     conn.execute("PRAGMA journal_mode=WAL")
     c = conn.cursor()
     c.execute('''CREATE TABLE IF NOT EXISTS users (
@@ -342,5 +360,5 @@ def api_calendar():
     return jsonify(cal)
 
 if __name__ == '__main__':
-    init_db()
+    init_db(db_path=DB_PATH)
     app.run(debug=True, port=5000, threaded=True)
